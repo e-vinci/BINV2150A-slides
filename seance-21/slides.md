@@ -12,14 +12,14 @@ routerMode: hash
 ---
 
 # Partie 4 : relier le frontend et le backend
+##
 
 Jusqu'ici, les recettes viennent d'un module TypeScript compilé **dans** l'application :
 
 - Les modifications sont perdues au rechargement
 - Chaque utilisateur a sa propre copie des données
-- Le backend des séances 01 à 04 n'est pas utilisé
 
-Objectif des 4 dernières séances : le frontend envoie des **requêtes HTTP** à une API, comme REST Client le faisait en séance 02.
+Objectif des 4 dernières séances : le frontend envoie des **requêtes HTTP** à une API pour récupérer et envoyer des données.
 
 - **S21** : envoyer des requêtes et afficher les réponses
 - **S22** : autoriser un frontend à appeler un backend d'une autre origine
@@ -29,6 +29,7 @@ Objectif des 4 dernières séances : le frontend envoie des **requêtes HTTP** �
 ---
 
 # Une API de démonstration : JSON Server
+##
 
 Pour cette séance, une petite API est fournie sur moodle : `miammiam-api`
 
@@ -44,7 +45,7 @@ npm start          # http://localhost:3001
 - Aucune authentification
 - Port 3001, pour ne pas entrer en conflit avec le backend MiamMiam (port 3000)
 
-Testez-la d'abord dans le navigateur : http://localhost:3001/recipes
+Testez-la d'abord dans le navigateur ou avec HTTP Client : http://localhost:3001/recipes
 
 ---
 
@@ -319,6 +320,35 @@ Onglet **Réseau** (*Network*) des outils de développement :
 
 ---
 
+# Pour aller plus loin : requêtes concurrentes
+##
+
+Sur la page de détail, l'id change quand on navigue de la recette 3 à la recette 5 :
+
+```
+Requête GET /recipes/3 envoyée
+Navigation vers /recipes/5
+Requête GET /recipes/5 envoyée
+Réponse de /recipes/5 reçue   → affiche la recette 5
+Réponse de /recipes/3 reçue   → affiche la recette 3 ! (réponse plus lente)
+```
+
+Situation rare, mais possible. Le nettoyage de l'effet (séance 18) permet d'**ignorer** une réponse devenue inutile :
+
+```tsx
+useEffect(() => {
+  let ignore = false;
+  getRecipe(recipeId).then((data) => {
+    if (!ignore) setRecipe(data);
+  });
+  return () => {
+    ignore = true; // l'id a changé ou la page a été quittée
+  };
+}, [recipeId]);
+```
+
+---
+
 # Récapitulatif Séance 21
 
 - **fetch** — Envoie une requête HTTP, retourne une `Promise<Response>`
@@ -363,32 +393,3 @@ Les exercices EC15 à EC18 construisent un même projet, une **bibliothèque de 
 5. `/books/:id` : le livre chargé avec `getBook` ; un id inconnu affiche « Livre introuvable »
 6. `/books/new` : un formulaire qui envoie le livre avec `POST`, puis navigue vers sa page ; un bouton « Supprimer » sur la page d'un livre envoie `DELETE`, puis revient à la liste
 7. Vérifiez dans `db.json` que les ajouts et suppressions sont bien enregistrés
-
----
-
-# Pour aller plus loin : requêtes concurrentes
-##
-
-Sur la page de détail, l'id change quand on navigue de la recette 3 à la recette 5 :
-
-```
-Requête GET /recipes/3 envoyée
-Navigation vers /recipes/5
-Requête GET /recipes/5 envoyée
-Réponse de /recipes/5 reçue   → affiche la recette 5
-Réponse de /recipes/3 reçue   → affiche la recette 3 ! (réponse plus lente)
-```
-
-Situation rare, mais possible. Le nettoyage de l'effet (séance 18) permet d'**ignorer** une réponse devenue inutile :
-
-```tsx
-useEffect(() => {
-  let ignore = false;
-  getRecipe(recipeId).then((data) => {
-    if (!ignore) setRecipe(data);
-  });
-  return () => {
-    ignore = true; // l'id a changé ou la page a été quittée
-  };
-}, [recipeId]);
-```
