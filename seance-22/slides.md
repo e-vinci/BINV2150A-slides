@@ -37,6 +37,7 @@ C'est le **navigateur** qui refuse de donner la réponse au JavaScript.
 ---
 
 # Origine
+##
 
 Une **origine** est la combinaison de trois éléments d'une URL :
 
@@ -163,37 +164,27 @@ app.use(cors({ origin: "http://localhost:5173" }));
 
 ---
 
-# Solution 2 : éviter le cross-origin
-##
-
-- Si le frontend et le backend ont la **même origine**, la same-origin policy ne bloque rien et CORS est inutile.
-- Le navigateur n'envoie des requêtes qu'au serveur de Vite (5173), qui les **transmet** au backend (3000).
-
 ```mermaid
 sequenceDiagram
   participant N as Navigateur
   participant V as Serveur Vite (5173)
   participant B as Backend (3000)
-  N->>V: GET /api/recipes (même origine)
-  V->>B: GET /recipes
-  B-->>V: 200 [recettes]
-  V-->>N: 200 [recettes]
+  N->>V: GET /index.html
+  V-->>N: 200 [index.html]
+  N->>B: GET http://localhost:3000/recipes (cross-origin)
+  B--xN: 200 [recettes]
 ```
 
 ---
 
-# Solution 2 : éviter le cross-origin (suite)
+# Solution 2 : éviter le cross-origin
+##
 
+- Si le frontend et le backend ont la **même origine**, la same-origin policy ne bloque rien et CORS est inutile.
+- Le navigateur n'envoie des requêtes qu'au serveur de Vite (5173), qui les **transmet** au backend (3000).
 - Le serveur de développement de Vite joue le rôle de **proxy** : il transmet les requêtes `/api` au backend
 - La communication Vite &rarr; backend est une requête de serveur à serveur : pas de same-origin policy
 - Le backend n'a pas besoin d'être modifié
-- En production, on peut utiliser un **reverse proxy**
-  - Serveur Nginx ou Apache simple
-  - Reçoit toutes les requêtes, seule origine du point de vue du navigateur
-  - Pour les requêtes `/api`, il transmet au backend
-  - Pour les autres requêtes :
-    - Soit il sert de serveur frontend lui-même
-    - Soit il transmet au serveur frontend
 
 ---
 
@@ -209,6 +200,19 @@ sequenceDiagram
   B-->>V: 200 [recettes]
   V-->>N: 200 [recettes]
 ```
+
+---
+
+# Solution 2 : éviter le cross-origin (suite)
+
+- Le proxy de Vite n'existe qu'avec `npm run dev`. Après `npm run build`, le frontend n'est plus qu'un dossier `dist/` de fichiers statiques.
+- En production, on peut utiliser un **reverse proxy**
+  - Serveur Nginx ou Apache simple
+  - Reçoit toutes les requêtes, seule origine du point de vue du navigateur
+  - Pour les requêtes `/api`, il transmet au backend
+  - Pour les autres requêtes :
+    - Soit il sert de serveur frontend lui-même
+    - Soit il transmet au serveur frontend
 
 ---
 
@@ -278,22 +282,6 @@ Le préfixe permet au serveur de Vite de savoir s'il doit renvoyer `index.html` 
 
 ---
 
-# Et en production ?
-
-Le proxy de Vite n'existe qu'avec `npm run dev`. Après `npm run build`, le frontend n'est plus qu'un dossier `dist/` de fichiers statiques.
-
-Deux architectures possibles :
-
-- **Même origine** : un serveur (Nginx, ou Express lui-même avec `express.static`) sert les fichiers de `dist/` et transmet `/api` au backend
-  - Le code du frontend (`/api/...`) fonctionne sans modification
-- **Origines différentes** : frontend sur `https://miammiam.be`, API sur `https://api.miammiam.be`
-  - Le backend doit configurer CORS pour l'origine du frontend
-  - L'URL de l'API se configure dans une variable d'environnement Vite : `import.meta.env.VITE_API_URL`
-
-Dans ce cours, on utilise le proxy de Vite, et le backend reste inchangé.
-
----
-
 # Diagnostiquer une erreur CORS
 ##
 
@@ -325,9 +313,9 @@ Dans l'onglet Réseau :
 1. Lancez le backend MiamMiam (`npm run demo:reset`, puis `npm run dev`) et remplacez l'URL de l'API par `http://localhost:3000` : observez l'erreur CORS dans la console, l'onglet Réseau et le terminal du backend
 2. Configurez le proxy de Vite pour `/api` et utilisez `API_URL = "/api"` dans les services
 3. Vérifiez que la liste, le détail et les catégories fonctionnent avec les données du backend
-4. Tentez de créer une recette avec un `POST` vers `/api/recipes` : quel statut obtenez-vous, et pourquoi ?
-5. **Optionnel** : Utilisez les filtres du backend : `getRecipes` accepte un objet de filtres (`search`, `categoryId`) et les ajoute en paramètres de requête &rarr; La recherche et le filtre par catégorie de `HomePage` passent par le serveur
-6. **Optionnel** : dans une copie du backend, ajoutez le middleware CORS, retirez le proxy et comparez les requêtes dans l'onglet Réseau (preflight `OPTIONS`)
+4. Si vous ne l'avez pas encore fait, modifiez la création et la suppression de recettes pour utiliser le backend (méthodes `POST` et `DELETE`)
+5. Tentez de créer une recette avec un `POST` vers `/api/recipes` : quel statut obtenez-vous, et pourquoi ?
+6. **Optionnel** : Utilisez les filtres du backend : `getRecipes` accepte un objet de filtres (`search`, `categoryId`) et les ajoute en paramètres de requête &rarr; La recherche et le filtre par catégorie de `HomePage` passent par le serveur
 
 ---
 
