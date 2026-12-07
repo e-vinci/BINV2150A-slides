@@ -149,6 +149,7 @@ const UserMenu = () => {
 ---
 
 # 4. Placer le fournisseur
+##
 
 Le fournisseur doit se trouver **au-dessus** de tous les composants qui lisent le contexte, y compris `App` si `App` l'utilise :
 
@@ -267,6 +268,7 @@ Un contexte par **sujet** (authentification, thème…) plutôt qu'un contexte g
 ---
 
 # Exercice : MiamMiam avec un Context
+##
 
 À partir de MiamMiam à la fin de la séance 23 ou 24 :
 

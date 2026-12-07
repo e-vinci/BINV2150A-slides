@@ -12,6 +12,7 @@ routerMode: hash
 ---
 
 # HTTP est sans état
+##
 
 Chaque requête HTTP est **indépendante** : le serveur ne se souvient pas des requêtes précédentes.
 
@@ -55,10 +56,8 @@ Le principe est toujours le même :
 |---|---|---|
 | `POST /auth/register` | `{ email, password, firstName, lastName }` | `201 { token }`, `409` si l'email existe, `400` si invalide |
 | `POST /auth/login` | `{ email, password }` | `200 { token }`, `401` si identifiants incorrects |
-| `GET /auth/me` | — (token dans `Authorization`) | `200` utilisateur, `401` si token absent ou invalide |
+| `GET /auth/me` | — (token dans `Authorization`) | `200 { user }`, `401` si token absent ou invalide |
 
-- Le token est envoyé tel quel dans l'en-tête `Authorization`
-- `login` ne renvoie que le token : `GET /auth/me` fournit les informations de l'utilisateur connecté
 - Avec le proxy de la séance 22, ces routes sont accessibles sous `/api/auth/...`
 
 ---
@@ -98,8 +97,8 @@ Chaque statut d'erreur attendu reçoit un **message compréhensible** pour l'uti
 | Emplacement | Survit au rechargement |
 |---|---|
 | État React (mémoire) | Non |
-| `sessionStorage` | Oui, dans l'onglet | 
-| `localStorage` | Oui, partout | 
+| `sessionStorage` | Oui, dans l'onglet |
+| `localStorage` | Oui, partout |
 | Cookie `HttpOnly` | Oui, envoyé automatiquement |
 
 Choix du cours : `localStorage`, simple et compatible avec l'en-tête `Authorization` du backend.
@@ -109,7 +108,7 @@ Choix du cours : `localStorage`, simple et compatible avec l'en-tête `Authoriza
 # Le hook useAuth
 ##
 
-Toute la session est rangée dans un **hook personnalisé** (séance 19), appelé une seule fois dans `App`.
+Toute la session est rangée dans un **hook personnalisé**, appelé une seule fois dans `App`.
 
 ```ts
 // hooks/useAuth.ts
@@ -191,7 +190,7 @@ const App = () => {
 ```
 
 - Chaque page reçoit **uniquement** ce dont elle a besoin : `LoginPage` ne connaît que `login`
-- Deux appels de `useAuth` créeraient deux sessions indépendantes (séance 19)
+- Deux appels de `useAuth` créeraient deux sessions indépendantes
 
 ---
 
@@ -320,11 +319,6 @@ La bibliothèque reçoit des comptes utilisateurs. Copiez EC16 dans un dossier `
 2. Frontend : `services/auth.service.ts` (`login`, `register`, `getMe`, avec un message par statut d'erreur attendu) et un hook `useAuth` appelé une seule fois dans `App`
 3. Le token est conservé dans le `localStorage` ; l'utilisateur est chargé par un effet qui dépend du token, et un token invalide déconnecte l'utilisateur
 4. Pages `/login` et `/register` ; après succès, retour à la liste des livres
-
----
-
-# Exercice complémentaire EC17 (suite)
-
 5. En-tête : le prénom de l'utilisateur et un bouton « Déconnexion », ou des liens « Connexion » et « Inscription »
 6. Le lien « Ajouter un livre » n'est visible que pour un utilisateur connecté, et `/books/new` redirige vers `/login` sinon
 7. Rechargez la page : vous restez connecté ; modifiez le token dans le `localStorage` et rechargez : vous êtes déconnecté
