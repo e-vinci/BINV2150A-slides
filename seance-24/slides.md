@@ -258,6 +258,7 @@ Les emprunts de livres, réservés aux utilisateurs connectés. Copiez EC17 dans
 
 **Examen blanc** la prochaine séance, dans les conditions de l'examen :
 
-- Conception d'un site web complet (front + back) en 2h
+- Conception d'un site web complet (front + back) en 3h
+- boilerplates fournis, avec connexion et inscription fournies
 - Accès aux slides
 - Même format en première et en deuxième session
